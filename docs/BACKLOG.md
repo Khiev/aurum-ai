@@ -34,5 +34,9 @@ Baseline GT-P003 plus GT-030. A1 owns coordination; dependencies are task IDs. G
 | GT-028 | Database selection | A2/A3 | P0 | BLOCKED | Owner releases hold; documented decision |
 | GT-029 | Provider-independent contracts | A2/A9 | P0 | READY | Architecture specifications only; no code |
 | GT-030 | Documentation bootstrap | A1/A2/A7/A8/A9 | P0 | COMPLETED | Eight Markdown files committed and read-back verified |
+| GT-031 | Project management setup | A1/A7/A8/A9 | P0 | BLOCKED | 027,030; 30 original issues and labels verified; native board/milestones unavailable; automatic run unverified |
 
 Next: GT-029, planning only; no provider/database evaluation until released. GT-030: all eight initial Markdown files committed and read back on main.
+
+## Issue tracking
+Each GT-001 through GT-031 maps to the corresponding issue number #1 through #31. [Issues](https://github.com/Khiev/aurum-ai/issues) mirror approved task status using status, priority, agent and milestone labels. Preserve task IDs; reconcile conflicts rather than overwrite concurrent edits. Native Projects and native Milestones are not configured; phase labels are the fallback.
