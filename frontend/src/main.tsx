@@ -11,14 +11,18 @@ function App() {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     async function refresh() {
+      const request = new AbortController();
+      const abort = () => request.abort();
+      controller.signal.addEventListener('abort', abort, { once: true });
+      const timeout = setTimeout(() => request.abort(), 5000);
       try {
-        const response = await fetch('/api/demo/quote', { signal: controller.signal, cache: 'no-store' });
+        const response = await fetch('/api/demo/quote', { signal: request.signal, cache: 'no-store' });
         if (!response.ok) throw new Error('Unavailable');
         const data: Quote = await response.json();
         if (data.source !== 'SIMULATED' || data.signal !== 'WAIT' || !Number.isFinite(data.bid) || !Number.isFinite(data.ask) || data.ask < data.bid) throw new Error('Invalid demo quote');
         if (active) { setQuote(data); setConnected(true); }
       } catch { if (active) { setQuote(null); setConnected(false); } }
-      finally { if (active) timer = setTimeout(refresh, 2000); }
+      finally { clearTimeout(timeout); controller.signal.removeEventListener('abort', abort); if (active) timer = setTimeout(refresh, 2000); }
     }
     void refresh();
     return () => { active = false; controller.abort(); clearTimeout(timer); };
