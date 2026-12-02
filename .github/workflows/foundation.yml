@@ -1,0 +1,62 @@
+name: Foundation validation
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: mvn --batch-mode --no-transfer-progress verify
+        working-directory: backend
+      - name: Verify packaged application startup and demo API
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -jar target/aurum-backend-0.1.0-SNAPSHOT.jar > /tmp/aurum-backend.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/aurum-backend.log' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:8080/api/status > /tmp/aurum-status.json; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --max-time 5 http://127.0.0.1:8080/api/demo/quote > /tmp/aurum-quote.json
+          python3 - <<'PY'
+          import json
+          with open('/tmp/aurum-status.json') as f:
+              status = json.load(f)
+          with open('/tmp/aurum-quote.json') as f:
+              quote = json.load(f)
+          assert status['mode'] == 'SIMULATED'
+          assert status['storage'] == 'IN_MEMORY'
+          assert status['trading'] == 'PAPER_ONLY'
+          assert quote['source'] == 'SIMULATED'
+          assert quote['signal'] == 'WAIT'
+          assert quote['ask'] > quote['bid'] > 0
+          PY
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+        working-directory: frontend
+      - name: Audit frontend dependencies
+        run: npm audit --audit-level=high
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
