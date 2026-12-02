@@ -19,7 +19,8 @@ function App() {
         const response = await fetch('/api/demo/quote', { signal: request.signal, cache: 'no-store' });
         if (!response.ok) throw new Error('Unavailable');
         const data: Quote = await response.json();
-        if (data.source !== 'SIMULATED' || data.signal !== 'WAIT' || !Number.isFinite(data.bid) || !Number.isFinite(data.ask) || data.ask < data.bid) throw new Error('Invalid demo quote');
+        const age = Date.now() - Date.parse(data.timestamp);
+        if (data.instrument !== 'XAU/USD' || data.source !== 'SIMULATED' || data.signal !== 'WAIT' || !Number.isFinite(data.bid) || !Number.isFinite(data.ask) || data.bid <= 0 || data.ask <= data.bid || !Number.isFinite(age) || age > 15000 || age < -5000) throw new Error('Invalid or stale demo quote');
         if (active) { setQuote(data); setConnected(true); }
       } catch { if (active) { setQuote(null); setConnected(false); } }
       finally { clearTimeout(timeout); controller.signal.removeEventListener('abort', abort); if (active) timer = setTimeout(refresh, 2000); }
