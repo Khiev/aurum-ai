@@ -33,6 +33,6 @@ Baseline GT-P003 plus GT-030. A1 owns coordination; dependencies are task IDs. G
 | GT-027 | GitHub assessment | A1/A8 | P0 | COMPLETED | Repo access, empty branches verified before bootstrap |
 | GT-028 | Database selection | A2/A3 | P0 | BLOCKED | Owner releases hold; documented decision |
 | GT-029 | Provider-independent contracts | A2/A9 | P0 | READY | Architecture specifications only; no code |
-| GT-030 | Documentation bootstrap | A1/A2/A7/A8/A9 | P0 | IN_REVIEW | Eight Markdown files committed and read-back verified |
+| GT-030 | Documentation bootstrap | A1/A2/A7/A8/A9 | P0 | COMPLETED | Eight Markdown files committed and read-back verified |
 
-Next: GT-029, planning only; no provider/database evaluation until released. GT-030 completion is recorded after verification.
+Next: GT-029, planning only; no provider/database evaluation until released. GT-030: all eight initial Markdown files committed and read back on main.
